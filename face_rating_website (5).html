@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>⭐ Face Rating Gallery</title>
+<style>
+/* ===== ROOT ===== */
+:root{
+  --bg:#f5f7fa;--card:#ffffff;--card2:#f0f2f8;
+  --primary:#4f46e5;--primary-dark:#3730a3;--primary-light:#ede9fe;
+  --secondary:#22c55e;--secondary-light:#dcfce7;
+  --accent:#f59e0b;--accent-light:#fef3c7;
+  --text:#1e1b4b;--muted:#6b7280;--border:#e5e7eb;
+  --danger:#ef4444;--danger-light:#fee2e2;
+  --shadow:0 2px 12px rgba(79,70,229,.08);
+  --shadow-lg:0 8px 30px rgba(79,70,229,.15);
+  --radius:16px;--radius-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+a{text-decoration:none;color:inherit}
+img{display:block}
+
+/* ===== LOGIN GATE (CSS checkbox hack) ===== */
+#loginGate{display:none}
+#loginGate:not(:checked) ~ #siteWrap #mainContent{
+  filter:blur(6px);pointer-events:none;user-select:none;
+}
+#loginGate:not(:checked) ~ #siteWrap #loginScreen{display:flex}
+#loginGate:checked ~ #siteWrap #loginScreen{display:none}
+#loginGate:not(:checked) ~ #siteWrap .nav-auth-loggedin{display:none!important}
+#loginGate:checked ~ #siteWrap .nav-auth-loggedin{display:flex!important}
+#loginGate:not(:checked) ~ #siteWrap .nav-auth-login{display:flex!important}
+#loginGate:checked ~ #siteWrap .nav-auth-login{display:none!important}
+
+/* ===== NAV ===== */
+nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 28px;position:sticky;top:0;z-index:300;box-shadow:var(--shadow)}
+.nav-inner{max-width:1300px;margin:auto;display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px;flex-wrap:wrap}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.nav-logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--primary),#7c3aed);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;font-weight:800;box-shadow:0 4px 12px rgba(79,70,229,.3)}
+.nav-logo-text{font-size:1.15rem;font-weight:800;color:var(--primary)}
+.nav-logo-text span{color:var(--accent)}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{padding:7px 16px;border-radius:8px;font-size:.85rem;font-weight:600;color:var(--muted);transition:.2s}
+.nav-links a:hover{background:var(--primary-light);color:var(--primary)}
+.nav-links a.active-nav{background:var(--primary-light);color:var(--primary)}
+.nav-auth-login,.nav-auth-loggedin{display:flex;align-items:center;gap:8px}
+.btn-login-nav{padding:8px 20px;border-radius:8px;background:var(--primary);color:#fff;font-size:.84rem;font-weight:700;cursor:pointer;border:none;transition:.2s;box-shadow:0 2px 8px rgba(79,70,229,.25)}
+.btn-login-nav:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.user-chip{background:var(--primary-light);color:var(--primary);padding:6px 14px;border-radius:20px;font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:6px}
+.btn-logout{padding:7px 16px;border-radius:8px;background:var(--danger-light);color:var(--danger);font-size:.82rem;font-weight:700;cursor:pointer;border:1px solid #fca5a5;transition:.2s}
+.btn-logout:hover{background:var(--danger);color:#fff}
+
+/* ===== LOGIN SCREEN ===== */
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 50%,#2563eb 100%);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.login-wrap{background:var(--card);border-radius:24px;padding:42px 36px;width:100%;max-width:440px;box-shadow:0 25px 60px rgba(0,0,0,.25);text-align:center}
+.login-logo{width:64px;height:64px;background:linear-gradient(135deg,var(--primary),#7c3aed);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 18px;box-shadow:0 8px 20px rgba(79,70,229,.3)}
+.login-wrap h2{font-size:1.6rem;color:var(--text);margin-bottom:6px;font-weight:800}
+.login-wrap p{color:var(--muted);font-size:.88rem;margin-bottom:28px;line-height:1.6}
+.login-label{display:block;text-align:left;font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.login-input{width:100%;padding:13px 16px;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem;outline:none;transition:.2s;margin-bottom:10px;letter-spacing:1px;font-family:monospace}
+.login-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.login-hint{font-size:.76rem;color:var(--muted);text-align:left;margin-bottom:20px;padding:10px 14px;background:var(--primary-light);border-radius:8px;border-left:3px solid var(--primary)}
+/* CSS-only login: label acts as submit */
+.btn-login-submit{display:block;width:100%;padding:13px;border-radius:10px;background:linear-gradient(135deg,var(--primary),#7c3aed);color:#fff;font-size:1rem;font-weight:800;cursor:pointer;border:none;transition:.2s;box-shadow:0 4px 15px rgba(79,70,229,.35);text-align:center}
+.btn-login-submit:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(79,70,229,.4)}
+.valid-ids{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.valid-ids p{font-size:.76rem;color:var(--muted);margin-bottom:8px;font-weight:600}
+.id-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.id-chip{padding:4px 12px;background:var(--accent-light);color:#92400e;border-radius:20px;font-size:.74rem;font-weight:700;font-family:monospace}
+
+/* ===== PAGES ===== */
+.page{display:none}
+.page.active{display:block}
+
+/* ===== HERO ===== */
+.hero{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 40%,#2563eb 100%);padding:70px 20px 60px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:-20%;width:500px;height:500px;background:rgba(255,255,255,.05);border-radius:50%}
+.hero::after{content:'';position:absolute;bottom:-30%;right:-10%;width:400px;height:400px;background:rgba(255,255,255,.04);border-radius:50%}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 20px;border-radius:20px;font-size:.78rem;letter-spacing:2px;margin-bottom:18px;text-transform:uppercase;position:relative}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);color:#fff;margin-bottom:14px;line-height:1.2;font-weight:900;position:relative}
+.hero h1 em{color:var(--accent);font-style:normal}
+.hero p{color:rgba(255,255,255,.8);font-size:1rem;max-width:520px;margin:0 auto 32px;position:relative}
+.hero-btn{display:inline-block;padding:14px 40px;background:#fff;color:var(--primary);border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;transition:.25s;box-shadow:0 8px 25px rgba(0,0,0,.2);border:none;position:relative}
+.hero-btn:hover{transform:translateY(-3px);box-shadow:0 14px 35px rgba(0,0,0,.25)}
+.hero-stats{display:flex;justify-content:center;gap:16px;margin-top:44px;flex-wrap:wrap;position:relative}
+.stat-box{background:rgba(255,255,255,.12);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:18px 28px;text-align:center;transition:.2s}
+.stat-box:hover{background:rgba(255,255,255,.2);transform:translateY(-3px)}
+.stat-box .num{font-size:2rem;font-weight:900;color:#fff}
+.stat-box .lbl{color:rgba(255,255,255,.7);font-size:.72rem;margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+
+/* ===== SECTIONS ===== */
+.section{max-width:1200px;margin:0 auto;padding:60px 20px}
+.section-title{text-align:center;margin-bottom:40px}
+.section-title h2{font-size:1.7rem;color:var(--text);margin-bottom:8px;font-weight:800}
+.section-title p{color:var(--muted);font-size:.9rem}
+.section-title .line{width:60px;height:4px;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:4px;margin:14px auto 0}
+
+/* STRUCTURE CARDS */
+.structure-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.struct-card{background:var(--card);border-radius:var(--radius);padding:28px 22px;border:1px solid var(--border);text-align:center;box-shadow:var(--shadow);transition:.25s}
+.struct-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.struct-icon-wrap{width:60px;height:60px;border-radius:16px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem}
+.struct-card:nth-child(1) .struct-icon-wrap{background:var(--primary-light)}
+.struct-card:nth-child(2) .struct-icon-wrap{background:var(--secondary-light)}
+.struct-card:nth-child(3) .struct-icon-wrap{background:var(--accent-light)}
+.struct-card:nth-child(4) .struct-icon-wrap{background:#fce7f3}
+.struct-card h3{font-size:1rem;color:var(--text);margin-bottom:6px;font-weight:700}
+.struct-card p{font-size:.8rem;color:var(--muted);line-height:1.6}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.feat-item{background:var(--card);border-radius:var(--radius-sm);padding:20px;border:1px solid var(--border);display:flex;gap:14px;align-items:flex-start;box-shadow:var(--shadow);transition:.2s}
+.feat-item:hover{border-color:var(--primary);transform:translateX(4px);box-shadow:var(--shadow-lg)}
+.feat-icon{font-size:1.6rem;flex-shrink:0}
+.feat-text h4{font-size:.9rem;color:var(--text);margin-bottom:4px;font-weight:700}
+.feat-text p{font-size:.78rem;color:var(--muted);line-height:1.5}
+
+/* ===== TEAM CARDS ===== */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}
+.member-card{background:var(--card);border-radius:var(--radius);padding:28px 20px;text-align:center;border:1px solid var(--border);box-shadow:var(--shadow);transition:.3s;cursor:pointer;position:relative;overflow:hidden}
+.member-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:4px}
+.member-card:nth-child(1)::after{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.member-card:nth-child(2)::after{background:linear-gradient(90deg,#4f46e5,#7c3aed)}
+.member-card:nth-child(3)::after{background:linear-gradient(90deg,#3b82f6,#2563eb)}
+.member-card:nth-child(4)::after{background:linear-gradient(90deg,#9333ea,#7c3aed)}
+.member-card:hover{transform:translateY(-8px);box-shadow:var(--shadow-lg)}
+.member-photo-wrap{position:relative;width:90px;height:90px;margin:0 auto 16px}
+.member-photo{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.member-photo-placeholder{width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:900;color:#fff;border:4px solid rgba(255,255,255,.4);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.member-online{position:absolute;bottom:4px;right:4px;width:16px;height:16px;background:var(--secondary);border-radius:50%;border:3px solid var(--card)}
+.leader-badge{position:absolute;top:14px;right:14px;background:var(--accent);color:#fff;font-size:.62rem;font-weight:800;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.member-name{font-size:.98rem;font-weight:800;margin-bottom:6px;color:var(--text)}
+.member-id{font-size:.76rem;color:var(--primary);background:var(--primary-light);padding:4px 14px;border-radius:20px;display:inline-block;margin-bottom:8px;font-family:monospace;font-weight:700}
+.member-role{font-size:.76rem;color:var(--muted)}
+.go-btn{margin-top:14px;display:inline-block;padding:8px 22px;border-radius:20px;font-size:.8rem;font-weight:700;border:none;cursor:pointer;transition:.2s;color:#fff}
+.member-card:nth-child(1) .go-btn{background:#22c55e}
+.member-card:nth-child(2) .go-btn{background:var(--primary)}
+.member-card:nth-child(3) .go-btn{background:#3b82f6}
+.member-card:nth-child(4) .go-btn{background:#9333ea}
+.go-btn:hover{opacity:.85;transform:scale(1.05)}
+
+/* STEPS */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.step{background:var(--card);border-radius:var(--radius-sm);padding:24px 16px;text-align:center;border:1px solid var(--border);box-shadow:var(--shadow);transition:.2s;position:relative}
+.step:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.step-num{width:28px;height:28px;background:linear-gradient(135deg,var(--primary),#7c3aed);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;color:#fff;margin:0 auto 10px}
+.step-icon{font-size:1.8rem;margin-bottom:10px}
+.step h4{font-size:.88rem;color:var(--text);margin-bottom:5px;font-weight:700}
+.step p{font-size:.76rem;color:var(--muted);line-height:1.5}
+
+/* FOOTER */
+.home-footer{background:var(--text);color:rgba(255,255,255,.7);padding:32px 20px;text-align:center}
+.home-footer p{font-size:.84rem;line-height:2}
+.home-footer .ids{color:var(--accent);font-size:.8rem;margin-top:6px;font-family:monospace}
+
+/* ===== GALLERY ===== */
+.gallery-topbar{max-width:1200px;margin:0 auto;padding:24px 20px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.gallery-search{flex:1;min-width:180px;padding:10px 16px;border-radius:10px;border:2px solid var(--border);background:var(--card);color:var(--text);font-size:.88rem;outline:none;transition:.2s;box-shadow:var(--shadow)}
+.gallery-search:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.gallery-sort{padding:10px 14px;border-radius:10px;border:2px solid var(--border);background:var(--card);color:var(--text);font-size:.88rem;outline:none;cursor:pointer;box-shadow:var(--shadow)}
+.grp-tabs{max-width:1200px;margin:0 auto;padding:0 20px 20px;display:flex;gap:8px;flex-wrap:wrap}
+.grp-tab{padding:7px 18px;border-radius:20px;font-size:.8rem;font-weight:700;cursor:pointer;border:2px solid var(--border);background:var(--card);color:var(--muted);transition:.2s;box-shadow:var(--shadow)}
+.grp-tab:hover{border-color:var(--primary);color:var(--primary)}
+.grp-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* GROUP BANNER in gallery */
+.grp-section-banner{display:flex;align-items:center;gap:18px;padding:20px 24px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:20px;box-shadow:var(--shadow)}
+.grp-banner-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--border);flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.grp-banner-placeholder{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;color:#fff;flex-shrink:0}
+.grp-banner-info h3{font-size:1.05rem;font-weight:800;color:var(--text);margin-bottom:3px}
+.grp-banner-info p{font-size:.8rem;color:var(--muted)}
+.grp-banner-info .bid{font-size:.76rem;color:var(--primary);font-family:monospace;font-weight:700;background:var(--primary-light);padding:2px 10px;border-radius:10px;display:inline-block;margin-top:4px}
+
+/* PERSONS GRID */
+.persons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.person-card{background:var(--card);border-radius:var(--radius-sm);overflow:hidden;cursor:pointer;border:1px solid var(--border);box-shadow:var(--shadow);transition:.25s}
+.person-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--primary)}
+.person-thumb{width:100%;height:155px;object-fit:cover;transition:transform .35s}
+.person-card:hover .person-thumb{transform:scale(1.06)}
+.person-info{padding:11px 13px}
+.person-info h4{font-size:.85rem;font-weight:700;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.person-stars{color:var(--accent);font-size:.82rem}
+.person-meta{color:var(--muted);font-size:.72rem;margin-top:2px}
+
+/* ===== PERSON PAGE ===== */
+.person-header-wrap{max-width:1100px;margin:0 auto;padding:28px 20px 0}
+.back-link{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:.82rem;font-weight:600;cursor:pointer;margin-bottom:20px;transition:.2s;color:var(--muted);box-shadow:var(--shadow)}
+.back-link:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.person-profile-card{background:var(--card);border-radius:var(--radius);padding:28px;border:1px solid var(--border);box-shadow:var(--shadow);display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:24px}
+.person-profile-pic{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid var(--primary-light);box-shadow:0 4px 14px rgba(79,70,229,.2);flex-shrink:0}
+.person-profile-ph{width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;color:#fff;flex-shrink:0}
+.person-profile-info h1{font-size:1.5rem;font-weight:900;margin-bottom:4px;color:var(--text)}
+.person-profile-info p{color:var(--muted);font-size:.86rem;margin-bottom:10px}
+.person-avg-pill{display:inline-flex;align-items:center;gap:10px;background:var(--accent-light);border:1px solid #fcd34d;border-radius:12px;padding:10px 18px}
+.avg-big{font-size:1.2rem;font-weight:900;color:var(--text)}
+.avg-sub{font-size:.76rem;color:var(--muted)}
+
+/* PHOTO GALLERY */
+.gallery-wrap{max-width:1100px;margin:0 auto;padding:0 20px 40px}
+.gallery-title{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.gallery-title::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,var(--primary),transparent)}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.photo-card{background:var(--card);border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);transition:.25s}
+.photo-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.photo-img-wrap{overflow:hidden;height:195px;position:relative}
+.photo-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.photo-card:hover .photo-img-wrap img{transform:scale(1.1)}
+.photo-num{position:absolute;top:8px;left:8px;background:rgba(79,70,229,.85);color:#fff;font-size:.68rem;padding:3px 9px;border-radius:6px;font-weight:700}
+.photo-body{padding:12px}
+.photo-body .ph-avg{color:var(--accent);font-size:.95rem;font-weight:700}
+.photo-body .ph-meta{color:var(--muted);font-size:.74rem;margin-top:2px}
+.star-row{display:flex;gap:4px;margin-top:8px}
+.star-row span{font-size:1.35rem;cursor:pointer;color:#d1d5db;transition:.15s;user-select:none}
+.star-row span.lit{color:var(--accent)}
+.star-row span:hover{transform:scale(1.2)}
+.voted-msg{font-size:.75rem;color:var(--secondary);margin-top:5px;font-weight:600}
+
+/* ===== ADMIN ===== */
+.admin-wrap{max-width:1000px;margin:0 auto;padding:28px 20px 40px}
+.panel-card{background:var(--card);border-radius:var(--radius);padding:24px;margin-bottom:20px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.panel-card h3{margin-bottom:16px;color:var(--text);font-size:.95rem;font-weight:800;border-bottom:2px solid var(--border);padding-bottom:10px;display:flex;align-items:center;gap:8px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.form-row input,.form-row select{flex:1;min-width:150px;padding:10px 14px;border-radius:10px;background:var(--bg);border:2px solid var(--border);color:var(--text);font-size:.88rem;outline:none;transition:.2s}
+.form-row input:focus,.form-row select:focus{border-color:var(--primary)}
+.btn{padding:10px 22px;border-radius:10px;border:none;cursor:pointer;font-size:.85rem;font-weight:700;transition:.2s}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(79,70,229,.25)}.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.btn-green{background:var(--secondary);color:#fff;box-shadow:0 2px 8px rgba(34,197,94,.25)}.btn-green:hover{opacity:.88;transform:translateY(-1px)}
+.btn-del{background:var(--danger-light);color:var(--danger);padding:5px 12px;font-size:.76rem;border-radius:8px;border:1px solid #fca5a5;cursor:pointer;font-weight:700}.btn-del:hover{background:var(--danger);color:#fff}
+.p-list-item{display:flex;align-items:center;gap:12px;padding:11px;background:var(--bg);border-radius:10px;margin-bottom:8px;border:1px solid var(--border)}
+.p-list-item img{width:40px;height:40px;border-radius:8px;object-fit:cover}
+.p-list-item .nm{flex:1;font-size:.88rem;font-weight:700;color:var(--text)}
+.p-list-item .tg{font-size:.72rem;color:var(--muted)}
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:22px;text-align:center;cursor:pointer;transition:.2s;position:relative;background:var(--bg)}
+.upload-zone:hover{border-color:var(--primary);background:var(--primary-light)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-zone p{color:var(--muted);font-size:.86rem}
+.preview-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+.preview-row img{width:58px;height:58px;object-fit:cover;border-radius:8px;border:2px solid var(--primary)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:12px 20px;border-radius:12px;font-size:.85rem;z-index:9999;border-left:4px solid var(--secondary);animation:slideIn .3s ease;max-width:280px;box-shadow:0 8px 25px rgba(0,0,0,.2)}
+.toast.error{border-left-color:var(--danger)}
+@keyframes slideIn{from{transform:translateX(130%)}to{transform:translateX(0)}}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  nav{padding:0 14px}
+  .nav-logo-text{font-size:1rem}
+  .hero h1{font-size:1.8rem}
+  .team-grid{grid-template-columns:repeat(2,1fr)}
+  .persons-grid{grid-template-columns:repeat(2,1fr)}
+  .photo-grid{grid-template-columns:repeat(2,1fr)}
+  .gallery-topbar{padding:16px 14px 10px}
+  .section{padding:40px 14px}
+}
+</style>
+</head>
+<body>
+
+<!-- CSS-ONLY LOGIN GATE -->
+<input type="checkbox" id="loginGate" style="display:none"/>
+
+<div id="siteWrap">
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-logo">⭐</div>
+    <h2>Welcome Back!</h2>
+    <p>Login with your <strong>Student ID</strong> to access the Face Rating Gallery</p>
+    <label class="login-label" for="sidInput">Student ID</label>
+    <input class="login-input" type="text" id="sidInput" placeholder="e.g. 252-15-422" maxlength="14"/>
+    <div class="login-hint">📌 Format: <strong>252-15-XXX</strong> &nbsp;·&nbsp; Use your registered student ID</div>
+    <label class="btn-login-submit" for="loginGate">🚀 Login to Gallery</label>
+    <div class="valid-ids">
+      <p>Registered Student IDs</p>
+      <div class="id-chips">
+        <span class="id-chip">252-15-422</span>
+        <span class="id-chip">252-15-464</span>
+        <span class="id-chip">252-15-404</span>
+        <span class="id-chip">252-15-416</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="showPage('home')">
+      <div class="nav-logo-icon">⭐</div>
+      <div class="nav-logo-text">Face<span>Rating</span></div>
+    </div>
+    <div class="nav-links">
+      <a href="#" onclick="showPage('home')" id="nl-home" class="active-nav">🏠 Home</a>
+      <a href="#" onclick="showPage('gallery')" id="nl-gallery">🖼 Gallery</a>
+      <a href="#" onclick="showPage('admin')" id="nl-admin" style="display:none">🛠 Admin</a>
+    </div>
+    <!-- Logged out state -->
+    <div class="nav-auth-login">
+      <label class="btn-login-nav" for="loginGate" style="cursor:pointer">🔐 Login</label>
+    </div>
+    <!-- Logged in state -->
+    <div class="nav-auth-loggedin" style="display:none">
+      <div class="user-chip">👤 Student</div>
+      <label class="btn-logout" for="loginGate" style="cursor:pointer">🚪 Logout</label>
+      <button class="btn-login-nav" onclick="showAdminLogin()" style="background:var(--accent)">⚙ Admin</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div id="mainContent">
+
+<!-- =================== HOME PAGE =================== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-badge">🎓 Academic Group Project · CSE Dept</div>
+    <h1>Human Face<br/><em>Rating Gallery</em></h1>
+    <p>Browse 4 groups · 20 persons each · 5 photos per person · 400 total photos with live star ratings</p>
+    <button class="hero-btn" onclick="showPage('gallery')">🚀 Browse Gallery</button>
+    <div class="hero-stats">
+      <div class="stat-box"><div class="num">4</div><div class="lbl">Groups</div></div>
+      <div class="stat-box"><div class="num">20</div><div class="lbl">Persons/Group</div></div>
+      <div class="stat-box"><div class="num">100</div><div class="lbl">Photos/Group</div></div>
+      <div class="stat-box"><div class="num">400</div><div class="lbl">Total Photos</div></div>
+    </div>
+  </div>
+
+  <!-- STRUCTURE -->
+  <div class="section">
+    <div class="section-title">
+      <h2>📐 Project Structure</h2>
+      <p>How the website is organized</p>
+      <div class="line"></div>
+    </div>
+    <div class="structure-grid">
+      <div class="struct-card"><div class="struct-icon-wrap">👥</div><h3>4 Group Members</h3><p>Each member manages 20 persons with full photo galleries and ratings</p></div>
+      <div class="struct-card"><div class="struct-icon-wrap">🧑</div><h3>20 Persons / Group</h3><p>Every group member manages exactly 20 individual person profiles</p></div>
+      <div class="struct-card"><div class="struct-icon-wrap">📸</div><h3>5 Photos / Person</h3><p>Each profile contains exactly 5 photos in a clean hover-zoom gallery</p></div>
+      <div class="struct-card"><div class="struct-icon-wrap">⭐</div><h3>Star Rating System</h3><p>Rate each photo 1–5 stars · live averages per photo and per person</p></div>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="section-title" style="margin-top:50px">
+      <h2>✨ Key Features</h2>
+      <p>Everything built into this website</p>
+      <div class="line"></div>
+    </div>
+    <div class="features-grid">
+      <div class="feat-item"><div class="feat-icon">🔍</div><div class="feat-text"><h4>Search & Filter</h4><p>Search persons by name, filter by group member</p></div></div>
+      <div class="feat-item"><div class="feat-icon">📊</div><div class="feat-text"><h4>Sort by Rating</h4><p>Sort all persons by highest average star rating</p></div></div>
+      <div class="feat-item"><div class="feat-icon">🛡</div><div class="feat-text"><h4>Duplicate Vote Prevention</h4><p>Session-based: one vote per photo per visitor</p></div></div>
+      <div class="feat-item"><div class="feat-icon">📱</div><div class="feat-text"><h4>Fully Responsive</h4><p>Perfect layout on mobile, tablet and desktop</p></div></div>
+      <div class="feat-item"><div class="feat-icon">🖼</div><div class="feat-text"><h4>Hover Zoom Gallery</h4><p>Smooth zoom & shadow effect on photo hover</p></div></div>
+      <div class="feat-item"><div class="feat-icon">🔐</div><div class="feat-text"><h4>Student ID Login</h4><p>Login using registered student ID — CSS-based gate</p></div></div>
+      <div class="feat-item"><div class="feat-icon">🎨</div><div class="feat-text"><h4>Modern Light UI</h4><p>Indigo + green palette, soft shadows, clean spacing</p></div></div>
+      <div class="feat-item"><div class="feat-icon">⚡</div><div class="feat-text"><h4>Admin Panel</h4><p>Add persons, upload photos, moderate ratings</p></div></div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section" style="padding-top:0;background:var(--primary-light);border-radius:0">
+    <div class="section-title">
+      <h2>🧭 Navigation Flow</h2>
+      <p>Home → Gallery → Person → Photos → Rate</p>
+      <div class="line"></div>
+    </div>
+    <div class="steps-grid">
+      <div class="step"><div class="step-num">1</div><div class="step-icon">🔐</div><h4>Login</h4><p>Enter your Student ID to unlock the gallery</p></div>
+      <div class="step"><div class="step-num">2</div><div class="step-icon">🏠</div><h4>Home</h4><p>See project info and group member profiles</p></div>
+      <div class="step"><div class="step-num">3</div><div class="step-icon">👥</div><h4>Gallery</h4><p>Browse all 4 groups with their 20 persons each</p></div>
+      <div class="step"><div class="step-num">4</div><div class="step-icon">⭐</div><h4>Rate</h4><p>Give 1–5 stars to each photo, see live averages</p></div>
+    </div>
+  </div>
+
+  <!-- TEAM -->
+  <div class="section">
+    <div class="section-title">
+      <h2>👥 Our Group Members</h2>
+      <p>Click a member card to browse their group gallery</p>
+      <div class="line"></div>
+    </div>
+    <div class="team-grid" id="homeTeamGrid"></div>
+  </div>
+
+  <div class="home-footer">
+    <p>© 2025 Human Face Rating Gallery · Academic Group Project · Department of CSE</p>
+    <p class="ids">Md Abdullah Al Mahmud (252-15-422) · Shahin Faruque Rupom (252-15-464) · Md Rahat Hossain (252-15-404) · Raita Islam Prionty (252-15-416)</p>
+  </div>
+</div>
+
+<!-- =================== GALLERY PAGE =================== -->
+<div class="page" id="page-gallery">
+  <div class="gallery-topbar">
+    <input class="gallery-search" type="text" id="searchInput" placeholder="🔍 Search person..." oninput="filterPersons()"/>
+    <select class="gallery-sort" id="sortSel" onchange="filterPersons()">
+      <option value="default">Default Order</option>
+      <option value="rating">Highest Rated</option>
+      <option value="votes">Most Voted</option>
+    </select>
+  </div>
+  <div class="grp-tabs" id="grpTabs"></div>
+  <div style="max-width:1200px;margin:0 auto;padding:0 20px 40px" id="galleryContent"></div>
+</div>
+
+<!-- =================== PERSON PAGE =================== -->
+<div class="page" id="page-person">
+  <div class="person-header-wrap">
+    <button class="back-link" onclick="showPage('gallery')">← Back to Gallery</button>
+    <div class="person-profile-card" id="personProfileCard"></div>
+  </div>
+  <div class="gallery-wrap">
+    <div class="gallery-title">📸 Photo Gallery — Rate each photo below</div>
+    <div class="photo-grid" id="photoGrid"></div>
+  </div>
+</div>
+
+<!-- =================== ADMIN PAGE =================== -->
+<div class="page" id="page-admin">
+  <div class="admin-wrap">
+    <div class="panel-card">
+      <h3>➕ Add New Person</h3>
+      <div class="form-row">
+        <input type="text" id="newName" placeholder="Person name"/>
+        <input type="text" id="newDesc" placeholder="Description (optional)"/>
+        <select id="newGrp"><option value="">-- Assign Group --</option></select>
+      </div>
+      <button class="btn btn-primary" onclick="addPerson()">Add Person</button>
+    </div>
+    <div class="panel-card">
+      <h3>📸 Upload Photos <span style="font-size:.75rem;color:var(--muted);font-weight:400">(max 5 per person)</span></h3>
+      <div class="form-row">
+        <select id="upPerson"><option value="">-- Select Person --</option></select>
+      </div>
+      <div class="upload-zone">
+        <input type="file" id="photoInput" accept="image/*" multiple onchange="previewPhotos()"/>
+        <p>📂 Click or drag images here (max 5 photos)</p>
+        <div class="preview-row" id="previewRow"></div>
+      </div>
+      <br/>
+      <button class="btn btn-green" onclick="uploadPhotos()">Upload Photos</button>
+    </div>
+    <div class="panel-card">
+      <h3>👥 Manage Persons</h3>
+      <div id="adminPersonList"></div>
+    </div>
+    <div class="panel-card">
+      <h3>📊 Ratings Moderation</h3>
+      <div id="adminRatingsList"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end mainContent -->
+</div><!-- end siteWrap -->
+
+<!-- ADMIN LOGIN MODAL (JS-based, separate from student login) -->
+<div id="adminModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--card);border-radius:20px;padding:36px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.2);text-align:center">
+    <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--primary),#7c3aed);border-radius:16px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff">⚙</div>
+    <h2 style="margin-bottom:6px;font-size:1.3rem;color:var(--text)">Admin Login</h2>
+    <p style="color:var(--muted);font-size:.82rem;margin-bottom:22px">Enter admin credentials to manage content</p>
+    <input type="text" id="adminUser" placeholder="Username" style="width:100%;padding:10px 14px;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-size:.9rem;margin-bottom:10px;outline:none"/>
+    <input type="password" id="adminPass" placeholder="Password" onkeydown="if(event.key==='Enter')doAdminLogin()" style="width:100%;padding:10px 14px;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-size:.9rem;margin-bottom:10px;outline:none"/>
+    <div id="adminErr" style="display:none;color:var(--danger);font-size:.78rem;background:var(--danger-light);padding:7px 12px;border-radius:8px;margin-bottom:12px">❌ Invalid credentials</div>
+    <button onclick="doAdminLogin()" style="width:100%;padding:11px;border-radius:10px;background:linear-gradient(135deg,var(--primary),#7c3aed);color:#fff;font-size:.92rem;font-weight:800;border:none;cursor:pointer;box-shadow:0 4px 14px rgba(79,70,229,.3)">Login as Admin</button>
+    <p style="margin-top:12px;color:var(--muted);font-size:.8rem;cursor:pointer" onclick="hideAdminLogin()">Cancel</p>
+    <p style="margin-top:10px;color:#ccc;font-size:.72rem;border-top:1px solid var(--border);padding-top:10px">Default: admin / admin123</p>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const GROUPS=[
+  {id:'g1',name:'Md Abdullah Al Mahmud',sid:'252-15-422',color:'#22c55e',gradient:'linear-gradient(135deg,#22c55e,#16a34a)',avatar:'A',role:'Project Lead & Developer'},
+  {id:'g2',name:'Shahin Faruque Rupom', sid:'252-15-464',color:'#4f46e5',gradient:'linear-gradient(135deg,#4f46e5,#7c3aed)',avatar:'S',role:'Backend Developer'},
+  {id:'g3',name:'Md Rahat Hossain',     sid:'252-15-404',color:'#3b82f6',gradient:'linear-gradient(135deg,#3b82f6,#2563eb)',avatar:'R',role:'UI/UX Designer'},
+  {id:'g4',name:'Raita Islam Prionty',  sid:'252-15-416',color:'#9333ea',gradient:'linear-gradient(135deg,#9333ea,#7c3aed)',avatar:'R',role:'Database & Testing'},
+];
+const PNAMES=['Alex Carter','Jordan Lee','Sam Rivera','Chris Morgan','Taylor Kim','Morgan Blake','Casey Quinn','Riley Stone','Drew Park','Avery Hall','Skyler Brooks','Reese Nguyen','Jamie Cruz','Quinn Foster','Parker Diaz','Sage Bennett','Blake Turner','Rowan Collins','Finley Ward','Dakota Ross','Liam Scott','Emma White','Noah Green','Olivia Brown','Mason Clark','Ava Harris','Ethan Lewis','Mia Robinson','Lucas Walker','Amelia Hall','Harper Adams','Aiden Nelson','Evelyn Carter','Logan Mitchell','Abigail Perez','Elijah Roberts','Ella Turner','James Phillips','Sofia Campbell','Benjamin Evans','Charlotte Baker','Henry Gonzalez','Amelia Stewart','William Sanchez','Grace Morris','Jack Rogers','Chloe Reed','Owen Cook','Lily Morgan','Sebastian Rivera','Penelope Cooper','Henry Richardson','Layla Cox','Daniel Howard','Scarlett Ward','Matthew Torres','Victoria Peterson','Joseph Gray','Aria Ramirez','David James','Zoey Watson','Andrew Brooks','Nora Kelly','Joshua Sanders','Hannah Price','Ryan Bennett','Lily Wood','Nathan Barnes','Samantha Ross','Brandon Henderson','Allison Coleman','Tyler Jenkins','Kayla Perry','Nicholas Powell','Mackenzie Long','Zachary Patterson','Jenna Hughes'];
+const PALETTES=[['#4f46e5','#7c3aed'],['#3b82f6','#2563eb'],['#22c55e','#16a34a'],['#9333ea','#7c3aed'],['#f59e0b','#d97706'],['#14b8a6','#0d9488'],['#ef4444','#dc2626'],['#06b6d4','#0891b2'],['#8b5cf6','#7c3aed'],['#10b981','#059669'],['#f97316','#ea580c'],['#ec4899','#db2777'],['#6366f1','#4f46e5'],['#84cc16','#65a30d'],['#a855f7','#9333ea'],['#0ea5e9','#0284c7'],['#eab308','#ca8a04'],['#64748b','#475569'],['#f43f5e','#e11d48'],['#7c3aed','#6d28d9'],['#4f46e5','#3b82f6'],['#22c55e','#14b8a6'],['#9333ea','#ec4899'],['#f59e0b','#f97316'],['#3b82f6','#8b5cf6'],['#10b981','#22c55e'],['#ef4444','#f97316'],['#06b6d4','#3b82f6'],['#8b5cf6','#a855f7'],['#f59e0b','#eab308'],['#4f46e5','#6366f1'],['#22c55e','#84cc16'],['#9333ea','#8b5cf6'],['#14b8a6','#10b981'],['#ec4899','#f43f5e'],['#0ea5e9','#06b6d4'],['#a855f7','#7c3aed'],['#f97316','#f59e0b'],['#6366f1','#8b5cf6'],['#84cc16','#22c55e'],['#7c3aed','#9333ea'],['#0284c7','#0ea5e9'],['#ca8a04','#eab308'],['#475569','#64748b'],['#e11d48','#f43f5e'],['#6d28d9','#7c3aed'],['#3b82f6','#4f46e5'],['#14b8a6','#22c55e'],['#ec4899','#9333ea'],['#f97316','#f59e0b'],['#8b5cf6','#3b82f6'],['#22c55e','#10b981'],['#f97316','#ef4444'],['#3b82f6','#06b6d4'],['#a855f7','#8b5cf6'],['#eab308','#f59e0b'],['#6366f1','#4f46e5'],['#84cc16','#22c55e'],['#8b5cf6','#9333ea'],['#10b981','#14b8a6'],['#f43f5e','#ec4899'],['#06b6d4','#0ea5e9'],['#7c3aed','#a855f7'],['#f59e0b','#f97316'],['#9333ea','#6366f1'],['#14b8a6','#06b6d4'],['#22c55e','#84cc16'],['#3b82f6','#8b5cf6'],['#f97316','#eab308'],['#4f46e5','#a855f7'],['#10b981','#84cc16'],['#ef4444','#ec4899'],['#0ea5e9','#0284c7'],['#8b5cf6','#6366f1'],['#f59e0b','#84cc16']];
+const DB_KEY='face_v4';
+const ADMIN_CREDS={u:'admin',p:'admin123'};
+function makeSVG(c1,c2,init,label,n){
+  return `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='${encodeURIComponent(c1)}'/><stop offset='100%25' stop-color='${encodeURIComponent(c2)}'/></linearGradient></defs><rect width='400' height='400' fill='url(%23g)'/><circle cx='200' cy='155' r='75' fill='rgba(255,255,255,0.2)'/><ellipse cx='200' cy='318' rx='108' ry='70' fill='rgba(255,255,255,0.14)'/><text x='200' y='178' text-anchor='middle' font-family='Segoe UI' font-size='55' font-weight='bold' fill='rgba(255,255,255,0.95)'>${init}</text><text x='200' y='378' text-anchor='middle' font-family='Segoe UI' font-size='18' fill='rgba(255,255,255,0.7)'>${encodeURIComponent(label)} %C2%B7 Photo ${n}</text></svg>`;
+}
+function makeAvatarSVG(c1,c2,init){
+  return `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='${encodeURIComponent(c1)}'/><stop offset='100%25' stop-color='${encodeURIComponent(c2)}'/></linearGradient></defs><circle cx='100' cy='100' r='100' fill='url(%23g)'/><text x='100' y='120' text-anchor='middle' font-family='Segoe UI' font-size='70' font-weight='bold' fill='rgba(255,255,255,0.95)'>${init}</text></svg>`;
+}
+function initDB(){
+  const raw=localStorage.getItem(DB_KEY);
+  if(raw) return JSON.parse(raw);
+  const db={persons:[],photos:[],ratings:[],npid:1,nphid:1,nrid:1};
+  let ni=0;
+  GROUPS.forEach((g,gi)=>{
+    for(let pi=0;pi<20;pi++){
+      const pid=db.npid++;
+      const name=PNAMES[ni]||`Person ${pi+1}`;ni++;
+      db.persons.push({id:pid,name,description:'Face Rating Participant',group_id:g.id,created_at:Date.now()});
+      const [c1,c2]=PALETTES[(gi*20+pi)%PALETTES.length];
+      const init=name.split(' ').map(w=>w[0]).join('').substr(0,2);
+      for(let ph=1;ph<=5;ph++){
+        const phid=db.nphid++;
+        db.photos.push({id:phid,person_id:pid,url:makeSVG(c1,c2,init,name,ph),order:ph});
+        for(let v=0;v<Math.floor(Math.random()*6+2);v++)
+          db.ratings.push({id:db.nrid++,photo_id:phid,stars:Math.floor(Math.random()*3)+3,voter:'seed_'+v});
+      }
+    }
+  });
+  saveDB(db);return db;
+}
+function saveDB(d){localStorage.setItem(DB_KEY,JSON.stringify(d));}
+let db=initDB();
+const VOTER_ID=(()=>{let id=sessionStorage.getItem('vid');if(!id){id='v_'+Math.random().toString(36).substr(2,12);sessionStorage.setItem('vid',id);}return id;})();
+
+// HELPERS
+function pRatings(phid){return db.ratings.filter(r=>r.photo_id===phid);}
+function pPhotos(pid){return db.photos.filter(p=>p.person_id===pid).sort((a,b)=>a.order-b.order);}
+function avgR(rs){return rs.length?rs.reduce((a,r)=>a+r.stars,0)/rs.length:0;}
+function personAvg(pid){const ph=pPhotos(pid);return ph.length?ph.map(p=>avgR(pRatings(p.id))).reduce((a,b)=>a+b,0)/ph.length:0;}
+function totalV(pid){return pPhotos(pid).reduce((a,p)=>a+pRatings(p.id).length,0);}
+function hasVoted(phid){return db.ratings.some(r=>r.photo_id===phid&&r.voter===VOTER_ID);}
+function starsHtml(r,sz='1rem'){const f=Math.round(r);return `<span style="color:var(--accent);font-size:${sz}">${'★'.repeat(f)}${'☆'.repeat(5-f)}</span>`;}
+function getGrp(gid){return GROUPS.find(g=>g.id===gid)||GROUPS[0];}
+function toast(msg,err=false){const t=document.createElement('div');t.className='toast'+(err?' error':'');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+
+// PAGES
+let activePage='home',activeGrp='all';
+function showPage(pg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+pg).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active-nav'));
+  const nl=document.getElementById('nl-'+(pg==='person'?'gallery':pg));
+  if(nl) nl.classList.add('active-nav');
+  activePage=pg;
+  if(pg==='gallery') renderGallery();
+  if(pg==='admin') renderAdminPage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// HOME TEAM
+function renderHomeTeam(){
+  document.getElementById('homeTeamGrid').innerHTML=GROUPS.map((g,i)=>{
+    const avatarSrc=makeAvatarSVG(...PALETTES[i*5],g.avatar);
+    return `<div class="member-card">
+      ${i===0?'<div class="leader-badge">Leader</div>':''}
+      <div class="member-photo-wrap">
+        <img class="member-photo" src="${avatarSrc}" alt="${g.name}"/>
+        <div class="member-online"></div>
+      </div>
+      <div class="member-name">${g.name}</div>
+      <div class="member-id">${g.sid}</div>
+      <div class="member-role">${g.role}</div>
+      <button class="go-btn" onclick="goToGroup('${g.id}')">View Group →</button>
+    </div>`;
+  }).join('');
+}
+
+// GALLERY
+function renderGrpTabs(){
+  document.getElementById('grpTabs').innerHTML=
+    `<button class="grp-tab active" onclick="setGrp('all',this)">🌐 All Groups (80)</button>`+
+    GROUPS.map(g=>`<button class="grp-tab" onclick="setGrp('${g.id}',this)">${g.avatar} ${g.name.split(' ')[0]} (20)</button>`).join('');
+}
+let filteredP=[];
+function setGrp(gid,btn){
+  activeGrp=gid;
+  document.querySelectorAll('.grp-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); filterPersons();
+}
+function filterPersons(){
+  const q=(document.getElementById('searchInput')||{}).value?.toLowerCase()||'';
+  const sort=(document.getElementById('sortSel')||{}).value||'default';
+  filteredP=db.persons.filter(p=>p.name.toLowerCase().includes(q)&&(activeGrp==='all'||p.group_id===activeGrp));
+  if(sort==='rating') filteredP.sort((a,b)=>personAvg(b.id)-personAvg(a.id));
+  else if(sort==='votes') filteredP.sort((a,b)=>totalV(b.id)-totalV(a.id));
+  renderGalleryContent();
+}
+function renderGallery(){renderGrpTabs();filterPersons();}
+function renderGalleryContent(){
+  const gc=document.getElementById('galleryContent');
+  if(!filteredP.length){gc.innerHTML='<div style="text-align:center;padding:60px;color:var(--muted)">No persons found</div>';return;}
+  if(activeGrp==='all'){
+    gc.innerHTML=GROUPS.map(g=>{
+      const gp=filteredP.filter(p=>p.group_id===g.id);
+      if(!gp.length) return '';
+      const avatarSrc=makeAvatarSVG(...PALETTES[GROUPS.indexOf(g)*5],g.avatar);
+      return `<div style="margin-bottom:40px">
+        <div class="grp-section-banner">
+          <img class="grp-banner-photo" src="${avatarSrc}" alt="${g.name}"/>
+          <div class="grp-banner-info">
+            <h3>${g.name}</h3>
+            <p>${g.role} &nbsp;·&nbsp; 20 persons · 100 photos</p>
+            <span class="bid">${g.sid}</span>
+          </div>
+        </div>
+        <div class="persons-grid">${gp.map(p=>personCardHtml(p,g)).join('')}</div>
+      </div>`;
+    }).join('');
+  } else {
+    const g=getGrp(activeGrp);
+    const avatarSrc=makeAvatarSVG(...PALETTES[GROUPS.indexOf(g)*5],g.avatar);
+    gc.innerHTML=`<div class="grp-section-banner" style="margin-bottom:24px">
+        <img class="grp-banner-photo" src="${avatarSrc}" alt="${g.name}"/>
+        <div class="grp-banner-info"><h3>${g.name}</h3><p>${g.role} · 20 persons · 100 photos</p><span class="bid">${g.sid}</span></div>
+      </div>
+      <div class="persons-grid">${filteredP.map(p=>personCardHtml(p,g)).join('')}</div>`;
+  }
+}
+function personCardHtml(p,g){
+  const photos=pPhotos(p.id);const cover=photos[0]?photos[0].url:'';
+  const avg=personAvg(p.id);const votes=totalV(p.id);
+  return `<div class="person-card" onclick="openPerson(${p.id})">
+    <img class="person-thumb" src="${cover}" alt="${p.name}" loading="lazy"/>
+    <div class="person-info">
+      <h4>${p.name}</h4>
+      <div class="person-stars">${starsHtml(avg,'0.85rem')}</div>
+      <div class="person-meta">⭐ ${avg.toFixed(1)} &nbsp;·&nbsp; 👥 ${votes}</div>
+    </div>
+  </div>`;
+}
+function goToGroup(gid){
+  showPage('gallery');
+  setTimeout(()=>{
+    activeGrp=gid;
+    document.querySelectorAll('.grp-tab').forEach((b,i)=>{b.classList.remove('active');if(i>0&&GROUPS[i-1]&&GROUPS[i-1].id===gid)b.classList.add('active');});
+    filterPersons();
+  },80);
+}
+
+// PERSON PAGE
+function openPerson(pid){
+  const p=db.persons.find(x=>x.id===pid);if(!p) return;
+  const g=getGrp(p.group_id);
+  const avg=personAvg(pid);const votes=totalV(pid);
+  const gi=GROUPS.indexOf(g);
+  const avatarSrc=makeAvatarSVG(...PALETTES[gi*5],g.avatar);
+  const personInit=p.name.split(' ').map(w=>w[0]).join('').substr(0,2);
+  const ph0=pPhotos(pid)[0];
+  const personPhotoSrc=ph0?ph0.url:'';
+
+  document.getElementById('personProfileCard').innerHTML=`
+    <div class="person-profile-ph" style="background:${g.gradient}">
+      <img src="${personPhotoSrc}" alt="${p.name}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.3)"/>
+    </div>
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+        <h1 style="font-size:1.5rem;font-weight:900;color:var(--text)">${p.name}</h1>
+        <span style="background:${g.color}18;color:${g.color};border:1px solid ${g.color}44;padding:3px 12px;border-radius:20px;font-size:.76rem;font-weight:700">${g.name.split(' ')[0]}'s Group</span>
+      </div>
+      <p style="color:var(--muted);font-size:.85rem;margin-bottom:14px">${p.description||''}</p>
+      <div class="person-avg-pill">
+        <span style="font-size:1.5rem">⭐</span>
+        <div>
+          <div class="avg-big">${avg.toFixed(2)} / 5.00 &nbsp;${starsHtml(avg,'1rem')}</div>
+          <div class="avg-sub">Overall average · 👥 ${votes} total votes</div>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('photoGrid').innerHTML=pPhotos(pid).map((ph,i)=>{
+    const rs=pRatings(ph.id);const pavg=avgR(rs);const voted=hasVoted(ph.id);
+    return `<div class="photo-card">
+      <div class="photo-img-wrap">
+        <img src="${ph.url}" alt="Photo ${i+1}" loading="lazy"/>
+        <div class="photo-num">Photo ${i+1}</div>
+      </div>
+      <div class="photo-body">
+        <div class="ph-avg">${starsHtml(pavg,'1rem')} ${pavg.toFixed(1)}</div>
+        <div class="ph-meta">👥 ${rs.length} vote${rs.length!==1?'s':''}</div>
+        ${voted
+          ?`<div class="voted-msg">✅ Already rated</div>`
+          :`<div class="star-row" id="sr_${ph.id}">
+              ${[1,2,3,4,5].map(s=>`<span onclick="submitRate(${ph.id},${s},${pid})" onmouseover="hoverS(${ph.id},${s})" onmouseout="unhoverS(${ph.id})">★</span>`).join('')}
+            </div>`}
+      </div>
+    </div>`;
+  }).join('');
+  showPage('person');
+}
+function hoverS(phid,n){document.querySelectorAll(`#sr_${phid} span`).forEach((s,i)=>s.classList.toggle('lit',i<n));}
+function unhoverS(phid){document.querySelectorAll(`#sr_${phid} span`).forEach(s=>s.classList.remove('lit'));}
+function submitRate(phid,stars,pid){
+  if(hasVoted(phid)){toast('Already voted!',true);return;}
+  db.ratings.push({id:db.nrid++,photo_id:phid,stars,voter:VOTER_ID});
+  saveDB(db);toast(`⭐ Rated ${stars} star${stars>1?'s':''}!`);openPerson(pid);
+}
+
+// ADMIN
+let isAdmin=false;
+function showAdminLogin(){document.getElementById('adminErr').style.display='none';document.getElementById('adminModal').style.display='flex';}
+function hideAdminLogin(){document.getElementById('adminModal').style.display='none';}
+function doAdminLogin(){
+  const u=document.getElementById('adminUser').value.trim();
+  const pw=document.getElementById('adminPass').value;
+  if(u===ADMIN_CREDS.u&&pw===ADMIN_CREDS.p){
+    isAdmin=true;hideAdminLogin();
+    document.getElementById('nl-admin').style.display='';
+    showPage('admin');toast('✅ Welcome, Admin!');
+  } else {document.getElementById('adminErr').style.display='block';document.getElementById('adminPass').value='';}
+}
+function renderAdminPage(){
+  const gSel=document.getElementById('newGrp');
+  gSel.innerHTML='<option value="">-- Assign Group --</option>'+GROUPS.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');
+  const pSel=document.getElementById('upPerson');
+  pSel.innerHTML='<option value="">-- Select Person --</option>'+db.persons.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  document.getElementById('adminPersonList').innerHTML=db.persons.length
+    ?db.persons.map(p=>{const ph=pPhotos(p.id);const g=getGrp(p.group_id);const cover=ph[0]?ph[0].url:'';
+        return `<div class="p-list-item"><img src="${cover}" alt=""/><div class="nm">${p.name}<div class="tg">${g.name.split(' ')[0]}'s Group · ${ph.length} photos</div></div><button class="btn-del" onclick="delPerson(${p.id})">🗑 Delete</button></div>`;
+      }).join('')
+    :'<p style="color:var(--muted)">No persons yet.</p>';
+  document.getElementById('adminRatingsList').innerHTML=db.persons.map(p=>{
+    const phs=pPhotos(p.id);const all=phs.flatMap(ph=>pRatings(ph.id).map(r=>({...r,po:ph.order})));
+    if(!all.length) return '';
+    return `<div style="margin-bottom:14px;padding:14px;background:var(--bg);border-radius:10px;border:1px solid var(--border)"><b>${p.name}</b> — ${all.length} ratings<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">${all.map(r=>`<span style="background:var(--card);padding:3px 9px;border-radius:6px;font-size:.74rem;border:1px solid var(--border)">Ph${r.po}:${'★'.repeat(r.stars)}<span onclick="delRating(${r.id})" style="color:var(--danger);cursor:pointer;margin-left:4px;font-weight:700">✕</span></span>`).join('')}</div></div>`;
+  }).filter(Boolean).join('')||'<p style="color:var(--muted)">No ratings yet.</p>';
+}
+function addPerson(){
+  const name=document.getElementById('newName').value.trim();
+  const desc=document.getElementById('newDesc').value.trim();
+  const gid=document.getElementById('newGrp').value;
+  if(!name){toast('Name required',true);return;}
+  if(!gid){toast('Select a group',true);return;}
+  db.persons.push({id:db.npid++,name,description:desc,group_id:gid,created_at:Date.now()});
+  saveDB(db);document.getElementById('newName').value='';document.getElementById('newDesc').value='';
+  toast(`✅ ${name} added!`);renderAdminPage();
+}
+function delPerson(id){
+  if(!confirm('Delete this person and all their data?')) return;
+  const ids=pPhotos(id).map(p=>p.id);
+  db.persons=db.persons.filter(p=>p.id!==id);
+  db.photos=db.photos.filter(p=>p.person_id!==id);
+  db.ratings=db.ratings.filter(r=>!ids.includes(r.photo_id));
+  saveDB(db);toast('Deleted!');renderAdminPage();
+}
+function previewPhotos(){
+  const files=document.getElementById('photoInput').files;
+  const row=document.getElementById('previewRow');row.innerHTML='';
+  Array.from(files).slice(0,5).forEach(f=>{const img=document.createElement('img');const reader=new FileReader();reader.onload=e=>img.src=e.target.result;reader.readAsDataURL(f);row.appendChild(img);});
+}
+function uploadPhotos(){
+  const pid=parseInt(document.getElementById('upPerson').value);
+  if(!pid){toast('Select a person',true);return;}
+  const files=document.getElementById('photoInput').files;
+  if(!files.length){toast('Select photos',true);return;}
+  const exIds=pPhotos(pid).map(p=>p.id);
+  db.photos=db.photos.filter(p=>p.person_id!==pid);
+  db.ratings=db.ratings.filter(r=>!exIds.includes(r.photo_id));
+  let done=0;
+  Array.from(files).slice(0,5).forEach((f,i)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{db.photos.push({id:db.nphid++,person_id:pid,url:e.target.result,order:i+1});
+      if(++done===Math.min(files.length,5)){saveDB(db);toast(`✅ ${done} photo(s) uploaded!`);document.getElementById('previewRow').innerHTML='';document.getElementById('photoInput').value='';renderAdminPage();}};
+    reader.readAsDataURL(f);
+  });
+}
+function delRating(id){db.ratings=db.ratings.filter(r=>r.id!==id);saveDB(db);toast('Rating removed');renderAdminPage();}
+
+// INIT
+renderHomeTeam();
+</script>
+</body>
+</html>
